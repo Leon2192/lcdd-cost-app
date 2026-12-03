@@ -1,0 +1,15 @@
+# Dependencias, compilación y cobertura
+/node_modules/
+/dist/
+/coverage/
+
+# Configuración local
+.env
+.env.*
+!.env.example
+*.local
+
+# Registros y archivos del sistema
+*.log
+.DS_Store
+Thumbs.db
