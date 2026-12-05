@@ -22,6 +22,10 @@ npm run preview
 
 El build queda en `dist/`. La vista previa sirve esa compilación en localhost y permite comprobar la PWA.
 
+### Miniatura al compartir el enlace
+
+El HTML compilado incluye la URL pública de la calculadora en Vercel y el [logo PNG](public/icons/lcdd-512.png) como miniatura Open Graph. Si cambia la dirección de producción, definí `PUBLIC_APP_URL` con la URL HTTPS completa en el entorno de compilación o en `.env.production.local` antes de ejecutar `npm run build`. Incluí el subdirectorio si corresponde.
+
 ## Uso
 
 1. Indicá la cantidad y completá los importes de cada costo. Elegí **Por unidad** o **Por pedido** en cada fila. Usá coma para decimales y punto para miles. Un importe vacío representa un costo pendiente. Ingresá cero cuando corresponda.
