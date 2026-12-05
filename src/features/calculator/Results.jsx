@@ -4,8 +4,29 @@ import Field from '../../components/Field.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
 import { createQuote } from '../../utils/clipboard.js'
 import { formatPercent, moneyValue } from '../../utils/currency.js'
+import { COMMERCIAL_STATUS } from '../economics/commercialCalculations.js'
 
 const percentageValue = (value, available) => available ? value === null ? 'No disponible' : formatPercent(value) : '—'
+const commercialNotices = {
+  [COMMERCIAL_STATUS.TARGET_REACHED]: {
+    tone: 'success',
+    icon: Check,
+    title: 'Margen objetivo alcanzado.',
+    description: 'La operación alcanza o supera el margen objetivo de la modalidad comercial seleccionada.',
+  },
+  [COMMERCIAL_STATUS.NEGOTIATION]: {
+    tone: 'caution',
+    icon: AlertCircle,
+    title: 'Negociación comercial.',
+    description: 'El margen se encuentra dentro del rango de negociación. Requiere justificación comercial.',
+  },
+  [COMMERCIAL_STATUS.FINANCIAL_EXCEPTION]: {
+    tone: 'loss',
+    icon: AlertCircle,
+    title: 'Excepción financiera.',
+    description: 'El margen se encuentra por debajo del mínimo establecido. Requiere autorización de Dirección General.',
+  },
+}
 
 function Detail({ label, value, className }) {
   return <div className={className}><dt>{label}</dt><dd>{value}</dd></div>
@@ -13,6 +34,16 @@ function Detail({ label, value, className }) {
 
 function Notice({ children, tone = 'neutral', icon: Icon = AlertCircle }) {
   return <div className={`notice ${tone}`}><Icon size={17} aria-hidden="true" /><p>{children}</p></div>
+}
+
+function CommercialNotice({ status }) {
+  const notice = commercialNotices[status]
+  if (!notice) return <Notice>Todavía no es posible evaluar el margen comercial.</Notice>
+  return (
+    <Notice tone={notice.tone} icon={notice.icon}>
+      <strong>{notice.title}</strong> {notice.description}
+    </Notice>
+  )
 }
 
 function QuoteActions({ quote, onReset }) {
@@ -60,8 +91,11 @@ function QuoteActions({ quote, onReset }) {
 }
 
 export default function Results({ state, setField, result, onReset, resetCount }) {
-  const { costs, sale, profit, payments, status, costShare, fields, costsComplete, belowTarget, zeroCost } = result
+  const { costs, sale, profit, payments, status, costShare, fields, costsComplete, belowTarget, zeroCost, commercial } = result
   const discounted = fields.discount.value?.gt(0)
+  const effectiveMargin = commercial.marginUpperBound
+    ? `Menor que ${formatPercent(commercial.marginUpperBound)}`
+    : percentageValue(profit?.margin, Boolean(profit))
   return (
     <aside className="results grid gap-4" aria-labelledby="results-title">
       <section className="card results-card">
@@ -77,8 +111,7 @@ export default function Results({ state, setField, result, onReset, resetCount }
         <dl className="result-details">
           <Detail label={costs && !costsComplete ? 'Costo total parcial' : 'Costo total'} value={moneyValue(costs?.total)} />
           <Detail label={costs && !costsComplete ? 'Costo unitario parcial' : 'Costo unitario'} value={moneyValue(costs?.unit)} />
-          <Detail label={discounted ? 'Margen sobre venta con descuento' : 'Margen sobre venta'}
-            value={percentageValue(profit?.margin, Boolean(profit))} />
+          <Detail label={discounted ? 'Margen efectivo con descuento' : 'Margen efectivo'} value={effectiveMargin} />
           <Detail label="Markup sobre costo" value={percentageValue(profit?.markup, Boolean(profit))} />
           <Detail label="Precio unitario antes del descuento" value={moneyValue(sale?.grossUnit)} />
           <Detail label="Total antes del descuento" value={moneyValue(sale?.gross)} />
@@ -94,14 +127,18 @@ export default function Results({ state, setField, result, onReset, resetCount }
           </div>
         )}
         <div className="notices" aria-live="polite">
+          <CommercialNotice status={commercial.status} />
           {costs && !costsComplete && <Notice>Costos incompletos. Los costos mostrados son parciales.</Notice>}
           {sale && !costsComplete && !costs && <Notice>Completá los costos para calcular la ganancia estimada.</Notice>}
-          {state.mode === 'suggested' && zeroCost && <Notice tone="caution">El costo total es cero. Ingresá un costo mayor que cero para calcular un precio sugerido.</Notice>}
-          {belowTarget && <Notice tone="caution">El descuento reduce el margen por debajo del objetivo.</Notice>}
+          {zeroCost && <Notice tone="caution">El costo total es cero. Ingresá un costo mayor que cero para calcular un precio sugerido.</Notice>}
+          {belowTarget && <Notice tone="caution">El descuento reduce el margen por debajo del objetivo personalizado.</Notice>}
           {status === 'loss' && <Notice tone="loss">Este precio genera una pérdida estimada.</Notice>}
           {status === 'balanced' && <Notice icon={Equal}>Punto de equilibrio sobre los costos ingresados.</Notice>}
-          {costsComplete && !sale && !zeroCost && !fields.discount.error && (
-            <Notice>{state.mode === 'suggested' ? 'Ingresá el margen objetivo para obtener el precio sugerido.' : 'Ingresá el precio por unidad para completar la venta.'}</Notice>
+          {costsComplete && state.mode === 'suggested' && !fields.margin.value && !fields.margin.error && !zeroCost && (
+            <Notice>Ingresá un margen personalizado para obtener el precio sugerido.</Notice>
+          )}
+          {costsComplete && state.mode === 'manual' && !fields.manualPrice.value && !fields.manualPrice.error && (
+            <Notice>Ingresá el precio por unidad para completar la venta.</Notice>
           )}
         </div>
       </section>

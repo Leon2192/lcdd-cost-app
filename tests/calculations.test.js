@@ -25,7 +25,7 @@ describe('Motor económico de LCDD', () => {
   })
 
   it('redondea el precio sugerido hacia arriba', () => {
-    const result = evaluateCalculation({ ...initialCalculation(), costs: [cost('1.000')], margin: '40' })
+    const result = evaluateCalculation({ ...initialCalculation(), mode: 'suggested', costs: [cost('1.000')], margin: '40' })
     expect(result.sale.grossUnit.toFixed(2)).toBe('1666.67')
     expect(result.profit.margin.toFixed(2)).toBe('40.00')
   })
@@ -40,7 +40,7 @@ describe('Motor económico de LCDD', () => {
   })
 
   it('conserva el precio sugerido bruto y detecta que el descuento reduce el margen objetivo', () => {
-    const data = { ...initialCalculation(), costs: [cost('1.000')], margin: '40' }
+    const data = { ...initialCalculation(), mode: 'suggested', costs: [cost('1.000')], margin: '40' }
     expect(evaluateCalculation({ ...data, discount: '0' }).belowTarget).toBe(false)
     const discounted = evaluateCalculation({ ...data, discount: '10' })
     expect(discounted.sale.grossUnit.toFixed(2)).toBe('1666.67')
@@ -143,7 +143,7 @@ describe('Motor económico de LCDD', () => {
 
   it('evita el redondeo prematuro del costo unitario equivalente', () => {
     const result = evaluateCalculation({
-      ...initialCalculation(), quantity: '3', costs: [cost('10', 'order')], margin: '50',
+      ...initialCalculation(), mode: 'suggested', quantity: '3', costs: [cost('10', 'order')], margin: '50',
     })
     expect(result.costs.unit.toFixed(2)).toBe('3.33')
     expect(result.sale.grossUnit.toFixed(2)).toBe('6.67')

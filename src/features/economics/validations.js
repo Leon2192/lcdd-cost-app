@@ -1,4 +1,5 @@
 import Decimal from 'decimal.js'
+import { findCommercialModality } from './commercialMarginPolicy.js'
 
 export const EconomicDecimal = Decimal.clone({ precision: 60, rounding: Decimal.ROUND_HALF_UP })
 
@@ -22,7 +23,12 @@ const nonNegative = (value) => value.gte(0)
 const percentage = (value) => nonNegative(value) && value.lte(100)
 
 export function validateCalculation(state) {
+  const modality = findCommercialModality(state.commercialModalityId)
   return {
+    commercialModality: {
+      value: modality,
+      error: modality ? '' : 'Seleccioná una modalidad comercial válida.',
+    },
     quantity: check(
       state.quantity,
       'Ingresá una cantidad entera mayor que cero.',

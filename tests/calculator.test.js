@@ -15,7 +15,7 @@ describe('Flujo de la calculadora', () => {
   })
 
   it('conserva ambos datos al alternar modalidades', () => {
-    let state = { ...initialCalculation(), margin: '50', manualPrice: '400' }
+    let state = { ...initialCalculation(), mode: 'suggested', margin: '50', manualPrice: '400' }
     state.costs[0].amount = '100'
     expect(evaluateCalculation(state).sale.grossUnit.toFixed()).toBe('200')
     state = calculationReducer(state, { type: 'field', field: 'mode', value: 'manual' })

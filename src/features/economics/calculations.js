@@ -1,4 +1,12 @@
 import { EconomicDecimal, validateCalculation } from './validations.js'
+import {
+  calculateCommercialReferences,
+  classifyCommercialMargin,
+  COMMERCIAL_STATUS,
+  meetsMargin,
+  priceAtMargin,
+  roundCommercialPrice,
+} from './commercialCalculations.js'
 
 const zero = new EconomicDecimal(0)
 const money = (value) => value.toDecimalPlaces(2)
@@ -13,10 +21,9 @@ export function calculateCosts(quantity, costs) {
   return { total, unit: total.div(quantity) }
 }
 
-export function calculateSuggestedPrice(unitCost, targetMargin) {
-  if (unitCost.isZero()) return null
-  return unitCost.div(new EconomicDecimal(1).minus(targetMargin.div(100)))
-    .toDecimalPlaces(2, EconomicDecimal.ROUND_CEIL)
+export function calculateSuggestedPrice(cost, targetMargin, quantity = 1) {
+  if (cost.isZero()) return null
+  return roundCommercialPrice(priceAtMargin(cost, targetMargin, quantity))
 }
 
 export function calculateSales(quantity, price, discount) {
@@ -40,22 +47,41 @@ export function evaluateCalculation(state) {
   })
   const costsComplete = state.costs.length > 0 && knownCosts.length === state.costs.length
   const costs = quantity && knownCosts.length ? calculateCosts(quantity, knownCosts) : null
-  const suggested = state.mode === 'suggested'
+  const modality = fields.commercialModality.value
+  const references = calculateCommercialReferences(costsComplete ? costs?.total : null, quantity, modality)
+  const personalized = state.mode === 'suggested'
   const margin = fields.margin.value
   const zeroCost = costsComplete && Boolean(costs?.total.isZero())
-  const price = suggested
-    ? costsComplete && costs && margin ? calculateSuggestedPrice(costs.unit, margin) : null
-    : fields.manualPrice.value
+  let price = null
+  switch (state.mode) {
+    case 'policy':
+      price = references?.target.unit ?? null
+      break
+    case 'suggested':
+      if (costsComplete && costs && margin) price = calculateSuggestedPrice(costs.total, margin, quantity)
+      break
+    case 'manual':
+      price = fields.manualPrice.value
+      break
+  }
   const discount = fields.discount.value ?? zero
-  const sale = price !== null && quantity && !fields.discount.error
+  const sale = price !== null && modality && quantity && !fields.discount.error
     ? calculateSales(quantity, price, discount)
     : null
   const payments = sale && fields.advance.value ? calculatePayments(sale.net, fields.advance.value) : null
   const profit = costsComplete && costs && sale ? sale.net.minus(costs.total) : null
   const saleMargin = profit === null ? null : ratioPercent(profit, sale.net)
   const markup = profit === null ? null : ratioPercent(profit, costs.total)
-  const belowTarget = suggested && profit !== null && discount.gt(0)
-    && (sale.net.isZero() ? costs.total.gt(0) : profit.times(100).lt(sale.net.times(margin)))
+  const commercialStatus = classifyCommercialMargin(sale?.net, profit, modality)
+  const displayedMargin = roundedPercent(saleMargin)
+  const unmetThreshold = commercialStatus === COMMERCIAL_STATUS.FINANCIAL_EXCEPTION
+    ? modality.minimumMargin
+    : commercialStatus === COMMERCIAL_STATUS.NEGOTIATION ? modality.targetMargin : null
+  const marginUpperBound = unmetThreshold !== null && displayedMargin?.gte(unmetThreshold)
+    ? new EconomicDecimal(unmetThreshold)
+    : null
+  const belowTarget = personalized && profit !== null && discount.gt(0)
+    && (sale.net.isZero() ? costs.total.gt(0) : !meetsMargin(sale.net, profit, margin))
   const costShare = profit !== null && sale.net.gt(0) && profit.gte(0)
     ? ratioPercent(costs.total, sale.net).toNumber()
     : null
@@ -65,6 +91,8 @@ export function evaluateCalculation(state) {
     costsComplete,
     zeroCost,
     belowTarget,
+    commercial: { references, status: commercialStatus, marginUpperBound },
+    suggestedUnit: state.mode === 'manual' ? null : price,
     costShare,
     status: profit === null ? null : profit.lt(0) ? 'loss' : profit.isZero() ? 'balanced' : 'profit',
     costs: costs && { total: money(costs.total), unit: money(costs.unit) },
@@ -79,7 +107,7 @@ export function evaluateCalculation(state) {
     profit: profit === null ? null : {
       total: money(profit),
       unit: money(profit.div(quantity)),
-      margin: roundedPercent(saleMargin),
+      margin: displayedMargin,
       markup: roundedPercent(markup),
     },
     canCopy: Boolean(profit !== null && payments),

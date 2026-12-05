@@ -1,8 +1,9 @@
-import { BadgePercent, ChevronDown, Info, Layers3, Package, Plus, Tags, Trash2 } from 'lucide-react'
+import { ChevronDown, Layers3, Package, Plus, Trash2 } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import Field from '../../components/Field.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
 import { moneyValue } from '../../utils/currency.js'
+import PriceDetermination from './PriceDetermination.jsx'
 
 function CostRow({ cost, index, error, setCost, removeCost }) {
   const name = cost.name.trim() || `costo ${index + 1}`
@@ -53,7 +54,6 @@ export default function CalculatorForm({ calculator, result }) {
   const { fields, costs, costsComplete } = result
   const focusAfterChange = useRef(null)
   const addButton = useRef(null)
-  const suggested = state.mode === 'suggested'
   const change = (field) => (event) => setField(field, event.target.value)
 
   useLayoutEffect(() => {
@@ -119,35 +119,7 @@ export default function CalculatorForm({ calculator, result }) {
         )}
       </section>
 
-      <section className="card" aria-labelledby="price-title">
-        <SectionTitle icon={Tags} id="price-title">Determinación del precio</SectionTitle>
-        <fieldset className="segments">
-          <legend className="sr-only">Modalidad de precio</legend>
-          <label>
-            <input type="radio" name="mode" value="suggested" checked={suggested} onChange={change('mode')} />
-            <span><BadgePercent size={16} aria-hidden="true" /> Precio sugerido</span>
-          </label>
-          <label>
-            <input type="radio" name="mode" value="manual" checked={!suggested} onChange={change('mode')} />
-            <span><Tags size={16} aria-hidden="true" /> Precio manual</span>
-          </label>
-        </fieldset>
-        <div className="price-fields">
-          {suggested
-            ? <Field key="margin" id="margin" label="Margen objetivo" inputMode="decimal" suffix="%"
-                value={state.margin} onChange={change('margin')} error={fields.margin.error} />
-            : <Field key="manual" id="manual-price" label="Precio por unidad" inputMode="decimal" prefix="$"
-                value={state.manualPrice} onChange={change('manualPrice')} error={fields.manualPrice.error} />}
-          <Field id="discount" label="Descuento" inputMode="decimal" suffix="%"
-            value={state.discount} onChange={change('discount')} error={fields.discount.error} />
-        </div>
-        <div className="price-note">
-          <Info size={16} aria-hidden="true" />
-          <p>{suggested
-            ? 'El margen mide la ganancia sobre la venta. El markup la mide sobre el costo. El precio sugerido se calcula antes del descuento.'
-            : 'El descuento se aplica sobre el total antes del descuento.'}</p>
-        </div>
-      </section>
+      <PriceDetermination state={state} result={result} setField={setField} />
     </form>
   )
 }

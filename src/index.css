@@ -120,13 +120,27 @@ h1 { font-size: clamp(.98rem, 3.8vw, 1.5rem); font-weight: 750; line-height: 1.1
 .cost-summary dd, .payment-grid dd { margin-top: .2rem; font-weight: 750; }
 .costs-hint { margin-top: .52rem; }
 
-.segments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .24rem; gap: .2rem; border: 1px solid var(--border); border-radius: 10px; background: var(--sand); margin-bottom: .85rem; }
+.segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .24rem; gap: .2rem; border: 1px solid var(--border); border-radius: 10px; background: var(--sand); margin-bottom: .85rem; min-inline-size: 0; }
 .segments label { position: relative; cursor: pointer; }
 .segments input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.segments span { display: flex; align-items: center; justify-content: center; gap: .3rem; min-height: 2.75rem; padding-inline: .2rem; text-align: center; border: 1px solid transparent; border-radius: 7px; font-size: .84rem; color: var(--muted); font-weight: 700; }
-.segments svg { flex: none; }
+.segments span { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 2.75rem; padding: .2rem; text-align: center; line-height: 1.15; overflow-wrap: anywhere; border: 1px solid transparent; border-radius: 7px; font-size: .84rem; color: var(--muted); font-weight: 700; }
 .segments input:checked + span { background: var(--petrol); color: white; border-color: var(--petrol); }
 .segments input:focus-visible + span { outline: 2px solid var(--petrol); outline-offset: 2px; }
+.official-margins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin: .6rem 0 .85rem; }
+.official-margins dt, .personalized-price dt { color: var(--muted); font-size: .81rem; }
+.official-margins dd, .personalized-price dd { font-weight: 700; }
+.personalized-price { grid-column: 1 / -1; }
+.commercial-references { margin-top: .85rem; padding: .58rem .65rem; background: var(--sand); border-radius: 8px; font-size: .81rem; line-height: 1.25; }
+.commercial-references table { width: 100%; table-layout: fixed; }
+.commercial-references caption { text-align: left; margin-bottom: .4rem; font-weight: 750; }
+.commercial-references th, .commercial-references td { padding: .28rem 0 .28rem .4rem; overflow-wrap: anywhere; text-align: right; }
+.commercial-references tr > :first-child { width: 35%; padding-left: 0; text-align: left; }
+.commercial-references th { color: var(--muted); font-weight: 600; }
+.commercial-references td, .commercial-references dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.commercial-references dl { margin-top: .32rem; padding-top: .47rem; border-top: 1px solid var(--border); }
+.commercial-references dl > div { display: flex; justify-content: space-between; gap: .6rem; }
+.commercial-references dt { color: var(--muted); }
+.commercial-references dd { flex: none; }
 .price-note { display: flex; align-items: flex-start; gap: .45rem; margin-top: .8rem; }
 .price-note svg, .notice svg { flex: none; margin-top: .08rem; }
 
@@ -155,6 +169,7 @@ dd { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; 
 .notice { display: flex; gap: .45rem; padding: .55rem .63rem; border-radius: 7px; background: #f3f4f0; color: var(--dark); font-size: .81rem; line-height: 1.32; }
 .notice.caution { background: #fbf1dc; color: #70501d; }
 .notice.loss { background: #fbe9e6; color: #842d2a; }
+.notice.success { background: #eaf4ed; color: var(--positive); }
 .payment-grid { display: grid; grid-template-columns: minmax(5rem, .85fr) minmax(0, 1.55fr); align-items: start; gap: .75rem; }
 .payment-grid dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; padding: .18rem 0 .18rem .75rem; border-left: 1px solid var(--border); }
 .payment-grid dd { font-size: .96rem; }
@@ -173,6 +188,11 @@ dd { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; 
 .reset-dialog h2 { font-size: 1.15rem; font-weight: 750; }
 .reset-dialog p { margin-top: .35rem; }
 .dialog-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; justify-content: end; gap: .55rem; }
+
+@media (max-width: 23.5rem) {
+  .segments { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr); }
+  .commercial-references tr > :first-child { width: 28%; }
+}
 
 @media (min-width: 36rem) {
   .app-width { width: min(100% - 3rem, 71rem); }

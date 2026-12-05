@@ -25,10 +25,21 @@ El build queda en `dist/`. La vista previa sirve esa compilación en localhost y
 ## Uso
 
 1. Indicá la cantidad y completá los importes de cada costo. Elegí **Por unidad** o **Por pedido** en cada fila. Usá coma para decimales y punto para miles. Un importe vacío representa un costo pendiente. Ingresá cero cuando corresponda.
-2. Elegí **Precio sugerido** e ingresá el margen objetivo, o elegí **Precio manual** e ingresá el precio por unidad. Podés agregar un descuento sobre la venta bruta.
-3. Revisá el total neto, la ganancia estimada, el anticipo y el saldo. **Copiar presupuesto** prepara el texto comercial para pegarlo en WhatsApp. **Nuevo cálculo** restablece el formulario.
+2. Elegí la **Modalidad comercial**. Un cálculo nuevo empieza con **Venta minorista** y **Según política**, que aplica el margen objetivo oficial. **Margen personalizado** usa el porcentaje ingresado y **Precio manual** usa el importe por unidad. Cambiar la modalidad actualiza las referencias oficiales y conserva los valores que hayas ingresado.
+3. Podés agregar un descuento sobre la venta bruta. Revisá el total neto, la ganancia estimada, el estado comercial, el anticipo y el saldo. **Copiar presupuesto** prepara el texto para WhatsApp. Las referencias y el estado comercial son de uso interno. **Nuevo cálculo** restablece el formulario.
 
-El motor en `src/features/economics/` utiliza Decimal.js. Aplica HALF_UP a los importes finales, redondea el precio sugerido hacia arriba al centavo y resta el anticipo redondeado del total neto monetario para determinar el saldo.
+## Política de márgenes comerciales
+
+**FIN-POL-01 V1.0** es provisional, con un período de evaluación informativo de 60 días. La evaluación compara el margen efectivo después del descuento con las referencias oficiales de la modalidad elegida.
+
+- **Margen objetivo alcanzado.** El margen iguala o supera el objetivo.
+- **Negociación comercial.** El margen alcanza el mínimo y queda por debajo del objetivo. Requiere justificación comercial.
+- **Excepción financiera.** El margen queda por debajo del mínimo. Requiere autorización de Dirección General. La calculadora permite simular y copiar el presupuesto.
+- **Estado neutro.** Una venta neta de cero o datos pendientes o inválidos impiden evaluar el margen.
+
+El motor usa Decimal.js. Los importes finales siguen usando HALF_UP. Los precios sugeridos y mínimos se redondean hacia arriba al centavo por unidad y se multiplican por la cantidad para calcular sus totales comerciales. Con un costo de $ 100.000,00 y una unidad, esa regla suma un centavo frente a la tabla convencional en ambos precios mayoristas, el mínimo de servicios digitales y el objetivo de trabajo especial a medida. El descuento máximo es una referencia matemática calculada con los precios oficiales antes de redondearlos. El estado se determina con el margen de la venta neta efectiva, antes de redondear el porcentaje para mostrarlo. El saldo se obtiene restando el anticipo redondeado del total neto monetario.
+
+Para incorporar una versión futura, actualizá la versión y los valores oficiales en `src/features/economics/commercialMarginPolicy.js`, conservá los identificadores de las modalidades vigentes y actualizá las expectativas de Finanzas en `tests/commercialMarginPolicy.test.js`. Ejecutá `npm test` y `npm run build`.
 
 ## Instalar y usar sin conexión
 

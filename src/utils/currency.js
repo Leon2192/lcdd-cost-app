@@ -5,6 +5,6 @@ const integer = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0, useGr
 // Intl accepts decimal strings directly and preserves cents even above Number.MAX_SAFE_INTEGER.
 export const formatMoney = (value) => ars.format(value.toFixed(2))
 export const moneyValue = (value) => value == null ? '—' : formatMoney(value)
-export const formatNumber = (value) => number.format(value.toFixed())
+export const formatNumber = (value) => number.format(typeof value === 'number' ? value : value.toFixed())
 export const formatPercent = (value) => `${formatNumber(value)}%`
 export const formatQuantity = (value) => integer.format(value.toFixed())

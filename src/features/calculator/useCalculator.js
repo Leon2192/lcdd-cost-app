@@ -1,11 +1,13 @@
 import { useReducer, useRef } from 'react'
+import { COMMERCIAL_MARGIN_POLICY } from '../economics/commercialMarginPolicy.js'
 
 export function initialCalculation() {
   return {
     name: '',
     quantity: '1',
     costs: [{ id: 0, name: 'Costo del producto', amount: '', type: 'unit' }],
-    mode: 'suggested',
+    commercialModalityId: COMMERCIAL_MARGIN_POLICY.defaultModalityId,
+    mode: 'policy',
     margin: '',
     manualPrice: '',
     discount: '0',
