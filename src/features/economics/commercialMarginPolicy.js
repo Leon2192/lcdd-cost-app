@@ -6,6 +6,7 @@ const policy = {
   defaultModalityId: 'retail',
   modalities: [
     { id: 'retail', label: 'Venta minorista', targetMargin: 60, minimumMargin: 50 },
+    { id: 'medium-volume', label: 'Medio volumen', targetMargin: 55, minimumMargin: 45 },
     { id: 'high-volume', label: 'Gran volumen', targetMargin: 50, minimumMargin: 40 },
     { id: 'wholesale', label: 'Venta mayorista', targetMargin: 45, minimumMargin: 35 },
     { id: 'digital-services', label: 'Servicios digitales', targetMargin: 80, minimumMargin: 70 },

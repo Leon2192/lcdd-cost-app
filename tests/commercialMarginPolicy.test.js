@@ -20,6 +20,11 @@ const cases = [
     conventional: ['250000.00', '200000.00'], applied: ['250000.00', '200000.00'],
   },
   {
+    id: 'medium-volume', label: 'Medio volumen', margins: [55, 45],
+    mathematical: ['222222.222222222222', '181818.181818181818'],
+    conventional: ['222222.22', '181818.18'], applied: ['222222.23', '181818.19'],
+  },
+  {
     id: 'high-volume', label: 'Gran volumen', margins: [50, 40],
     mathematical: ['200000.000000000000', '166666.666666666667'],
     conventional: ['200000.00', '166666.67'], applied: ['200000.00', '166666.67'],
